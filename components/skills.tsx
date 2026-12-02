@@ -6,11 +6,11 @@ export function Skills() {
     <Section id="skills" title="What I work with">
       <div className="grid gap-10 md:grid-cols-3">
         {site.skills.map((group) => (
-          <div key={group.title} className="reveal flex flex-col gap-4">
+          <div key={group.title} className="flex flex-col gap-3">
             <h3 className="text-[22px] font-medium tracking-[-0.02em]">{group.title}</h3>
-            <ul className="flex flex-wrap gap-2">
+            <ul className="grid grid-cols-2 gap-x-6 gap-y-1 text-[17px] md:grid-cols-1 leading-relaxed text-soft">
               {group.items.map((item) => (
-                <li key={item} className="border border-line px-3 py-1.5 font-mono text-sm text-soft">
+                <li key={item}>
                   {item}
                 </li>
               ))}

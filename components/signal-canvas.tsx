@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 const REST = 0.58;
 const LINES = 16;
@@ -55,8 +55,16 @@ function draw(canvas: HTMLCanvasElement, gateRatio: number, t: number, accent: s
   ctx.fillRect(Math.round(gate), 16, 1, h - 32);
 }
 
-export function SignalCanvas({ label }: { label: string }) {
+type SignalCanvasProps = {
+  label: string;
+  /** Shown until the canvas has drawn its first frame. */
+  children: ReactNode;
+};
+
+export function SignalCanvas({ label, children }: SignalCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const stillRef = useRef<HTMLDivElement>(null);
+  const progress = useRef({ time: 2, gate: REST });
   const [paused, setPaused] = useState(false);
 
   useEffect(() => {
@@ -67,22 +75,25 @@ export function SignalCanvas({ label }: { label: string }) {
       getComputedStyle(document.documentElement).getPropertyValue("--color-signal").trim() || "#ffb224";
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const hover = window.matchMedia("(hover: hover) and (pointer: fine)");
-    let gate = REST;
-    let target = REST;
+    const state = progress.current;
+    let target = state.gate;
     let frame = 0;
     let visible = true;
-    let last = 2;
+    let previous = 0;
 
     const tick = (ms: number) => {
-      gate += (target - gate) * 0.06;
-      last = ms / 1000;
-      draw(canvas, gate, last, accent);
+      if (previous) state.time += Math.min(ms - previous, 100) / 1000;
+      previous = ms;
+      state.gate += (target - state.gate) * 0.06;
+      draw(canvas, state.gate, state.time, accent);
       frame = requestAnimationFrame(tick);
     };
     const sync = () => {
       cancelAnimationFrame(frame);
-      if (paused || reduced.matches || !visible) draw(canvas, gate, last, accent);
-      else frame = requestAnimationFrame(tick);
+      previous = 0;
+      draw(canvas, state.gate, state.time, accent);
+      if (stillRef.current) stillRef.current.hidden = true;
+      if (!paused && !reduced.matches && visible) frame = requestAnimationFrame(tick);
     };
     const onPointer = (e: PointerEvent) => {
       if (!hover.matches) return;
@@ -110,14 +121,17 @@ export function SignalCanvas({ label }: { label: string }) {
 
   return (
     <>
+      <div ref={stillRef}>{children}</div>
       <canvas ref={canvasRef} role="img" aria-label={label} className="absolute inset-0 block size-full" />
-      <button
-        type="button"
-        onClick={() => setPaused((p) => !p)}
-        className="absolute right-5 top-0 min-h-11 px-1 text-sm text-muted transition-colors duration-200 hover:text-ink motion-reduce:hidden md:right-14"
-      >
-        {paused ? "Play motion" : "Pause motion"}
-      </button>
+      <div className="wrap relative flex justify-end motion-reduce:hidden">
+        <button
+          type="button"
+          onClick={() => setPaused((p) => !p)}
+          className="min-h-11 text-sm text-muted transition-colors duration-200 hover:text-ink"
+        >
+          {paused ? "Play motion" : "Pause motion"}
+        </button>
+      </div>
     </>
   );
 }
