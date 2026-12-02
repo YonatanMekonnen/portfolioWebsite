@@ -10,6 +10,9 @@ type Links = {
 
 const links: Links = {
   github: "https://github.com/YonatanMekonnen",
+  email: "yonatanmekonnen25@gmail.com",
+  linkedin: "https://www.linkedin.com/in/yonatan-mekonnen",
+  resume: "/yonatan-mekonnen-resume.pdf",
 };
 
 export const site = {

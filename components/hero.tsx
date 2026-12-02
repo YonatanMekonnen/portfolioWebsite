@@ -6,6 +6,7 @@ const delay = (s: number) => ({ "--delay": `${s}s` }) as CSSProperties;
 
 export function Hero() {
   const { headline, summary, signal, facts } = site.hero;
+  const { resume } = site.links;
 
   return (
     <section aria-labelledby="headline" className="flex min-h-[calc(100svh-4.25rem)] flex-col md:min-h-[calc(100svh-5.25rem)]">
@@ -45,10 +46,11 @@ export function Hero() {
               Get in touch
             </a>
             <a
-              href="#experience"
+              href={resume ?? "#experience"}
+              download={resume ? true : undefined}
               className="inline-flex h-12 items-center justify-center rounded-md border border-edge px-6 text-[15px] font-medium transition-colors duration-200 hover:border-ink"
             >
-              See experience
+              {resume ? "Download resume" : "See experience"}
             </a>
           </div>
         </div>
